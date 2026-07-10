@@ -95,8 +95,8 @@ twice — each record carries a client-generated UUID precisely so a real
 backend could dedupe idempotently.
 
 Every state transition is written back to Hive and flows to the UI through the
-store's watch stream, which is why you can watch each record's little status
-icon move from clock → spinner → cloud-tick in real time.
+store's watch stream, which is why you can watch each record's status chip
+walk from "Pending" through "Uploading" to "Submitted" in real time.
 
 ## The mock server
 
@@ -135,11 +135,11 @@ local queue without touching the network.
 1. Launch the app, turn on Airplane Mode.
 2. Tap **New patient** and submit a record or three — each saves instantly,
    the sheet closes back to the list, the status strip reads *"Offline — N
-   record(s) saved, will upload automatically"*, and each row wears a little
-   clock icon.
+   record(s) saved, will upload automatically"*, and each row wears a
+   "Pending" chip.
 3. Turn Airplane Mode off. Within a moment the engine notices, the strip
-   flips to *"Uploading…"*, and the clocks turn into spinners and then green
-   ticks. No taps required.
+   flips to *"Uploading…"*, and each chip walks from "Pending" through
+   "Uploading" to a green "Submitted". No taps required.
 4. For the failure path: enable chaos mode (bug icon, top right) and submit a
    few records — you'll see some fail, wait out their backoff, and get through
    on a retry.

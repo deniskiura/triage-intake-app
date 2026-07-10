@@ -100,6 +100,8 @@ void main() {
     expect(find.text('Submit triage record'), findsNothing);
     expect(find.textContaining('Saved on device'), findsOneWidget);
     expect(find.text('Jane Doe'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget,
+        reason: 'the record tile should wear a Pending sync chip');
   });
 
   testWidgets('priority chips reflect the hazard selection', (tester) async {

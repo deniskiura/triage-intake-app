@@ -42,7 +42,7 @@ class RecordTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         isThreeLine: true,
-        trailing: _SyncBadge(record: record),
+        trailing: _SyncChip(record: record),
       ),
     );
   }
@@ -51,47 +51,67 @@ class RecordTile extends StatelessWidget {
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 }
 
-class _SyncBadge extends StatelessWidget {
-  const _SyncBadge({required this.record});
+class _SyncChip extends StatelessWidget {
+  const _SyncChip({required this.record});
 
   final TriageRecord record;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final (IconData icon, Color color, String tooltip) =
+    final (IconData icon, Color bg, Color fg, String label, String tooltip) =
         switch (record.syncState) {
       SyncState.queued => (
           Icons.schedule,
+          colors.surfaceContainerHighest,
           colors.onSurfaceVariant,
+          'Pending',
           'Saved on device — waiting to upload',
         ),
       SyncState.syncing => (
           Icons.cloud_upload_outlined,
-          colors.primary,
+          colors.secondaryContainer,
+          colors.onSecondaryContainer,
+          'Uploading',
           'Uploading…',
         ),
       SyncState.synced => (
           Icons.cloud_done_outlined,
-          const Color(0xFF2E7D32),
+          const Color(0xFFDCEDC8),
+          const Color(0xFF33691E),
+          'Submitted',
           'Synced to server',
         ),
       SyncState.failed => (
           Icons.sync_problem,
-          colors.error,
+          colors.errorContainer,
+          colors.onErrorContainer,
+          'Retrying',
           'Upload failed (attempt ${record.syncAttempts}) — will retry',
         ),
     };
 
     return Tooltip(
       message: tooltip,
-      child: record.syncState == SyncState.syncing
-          ? SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2, color: color),
-            )
-          : Icon(icon, color: color),
+      child: Chip(
+        avatar: record.syncState == SyncState.syncing
+            ? SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+              )
+            : Icon(icon, size: 16, color: fg),
+        label: Text(label),
+        labelStyle: Theme.of(context)
+            .textTheme
+            .labelSmall
+            ?.copyWith(color: fg, fontWeight: FontWeight.w600),
+        backgroundColor: bg,
+        side: BorderSide.none,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+      ),
     );
   }
 }
