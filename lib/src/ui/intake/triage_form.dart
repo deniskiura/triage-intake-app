@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../models/triage_record.dart';
-import '../state/providers.dart';
-import '../sync/sync_engine.dart';
-import '../utils/validators.dart';
-import 'widgets/priority_selector.dart';
+import '../../models/triage_record.dart';
+import '../../state/providers.dart';
+import '../../sync/sync_engine.dart';
+import '../../utils/validators.dart';
+import '../theme.dart';
 
-/// The intake form. Owns only view state (text controllers, current
-/// selections); everything after "Submit" is handed to [TriageSubmitter].
+/// The intake form, shown inside the bottom sheet. Owns only view state
+/// (controllers and selections); everything after "Submit" is handed to
+/// [TriageSubmitter].
 class TriageForm extends ConsumerStatefulWidget {
   const TriageForm({super.key});
 
@@ -18,9 +19,9 @@ class TriageForm extends ConsumerStatefulWidget {
 
 class _TriageFormState extends ConsumerState<TriageForm> {
   final _formKey = GlobalKey<FormState>();
+  final _priorityKey = GlobalKey<FormFieldState<int>>();
   final _nameController = TextEditingController();
   final _conditionController = TextEditingController();
-  final _priorityKey = GlobalKey<FormFieldState<int>>();
   TriageStatus _status = TriageStatus.pending;
   bool _saving = false;
 
@@ -31,9 +32,7 @@ class _TriageFormState extends ConsumerState<TriageForm> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-
+  Future<void> _submit(int priority) async {
     setState(() => _saving = true);
     try {
       // This await is a local disk write — milliseconds, even in airplane
@@ -41,7 +40,7 @@ class _TriageFormState extends ConsumerState<TriageForm> {
       await ref.read(triageSubmitterProvider).submit(
             patientName: _nameController.text,
             condition: _conditionController.text,
-            priority: _priorityKey.currentState!.value!,
+            priority: priority,
             status: _status,
           );
     } finally {
@@ -56,17 +55,12 @@ class _TriageFormState extends ConsumerState<TriageForm> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            offline ? const Color(0xFF546E7A) : const Color(0xFF2E7D32),
         content: Text(offline
             ? 'Saved on device — will upload when back online'
             : 'Record saved — uploading'),
       ));
 
-    _formKey.currentState!.reset();
-    _nameController.clear();
-    _conditionController.clear();
-    setState(() => _status = TriageStatus.pending);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -77,6 +71,9 @@ class _TriageFormState extends ConsumerState<TriageForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text('Patient details',
+              style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 16),
           TextFormField(
             controller: _nameController,
             textCapitalization: TextCapitalization.words,
@@ -84,6 +81,7 @@ class _TriageFormState extends ConsumerState<TriageForm> {
             validator: validatePatientName,
             decoration: const InputDecoration(
               labelText: 'Patient name',
+              border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.person_outline),
             ),
           ),
@@ -96,6 +94,7 @@ class _TriageFormState extends ConsumerState<TriageForm> {
             validator: validateCondition,
             decoration: const InputDecoration(
               labelText: 'Condition description',
+              border: OutlineInputBorder(),
               alignLabelWithHint: true,
               prefixIcon: Icon(Icons.medical_information_outlined),
             ),
@@ -103,9 +102,46 @@ class _TriageFormState extends ConsumerState<TriageForm> {
           const SizedBox(height: 16),
           Text('Priority', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
-          PrioritySelector(
+          FormField<int>(
             key: _priorityKey,
             validator: validatePriority,
+            builder: (field) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (var p = 1; p <= 5; p++)
+                      ChoiceChip(
+                        label: Text('P$p · ${priorityLabel(p)}'),
+                        selected: field.value == p,
+                        selectedColor: priorityColor(p),
+                        labelStyle: TextStyle(
+                          color: field.value == p
+                              ? Colors.white
+                              : priorityColor(p),
+                          fontWeight: FontWeight.w600,
+                        ),
+                        checkmarkColor: Colors.white,
+                        side: BorderSide(color: priorityColor(p)),
+                        onSelected: (_) => field.didChange(p),
+                      ),
+                  ],
+                ),
+                if (field.hasError)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      field.errorText!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Text('Status', style: Theme.of(context).textTheme.titleSmall),
@@ -126,11 +162,19 @@ class _TriageFormState extends ConsumerState<TriageForm> {
             selected: {_status},
             onSelectionChanged: (s) => setState(() => _status = s.first),
           ),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: _saving ? null : _submit,
-            icon: const Icon(Icons.send),
-            label: Text(_saving ? 'Saving…' : 'Submit triage record'),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _saving
+                  ? null
+                  : () {
+                      if (!_formKey.currentState!.validate()) return;
+                      _submit(_priorityKey.currentState!.value!);
+                    },
+              icon: const Icon(Icons.send),
+              label: Text(_saving ? 'Saving…' : 'Submit triage record'),
+            ),
           ),
         ],
       ),

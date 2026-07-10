@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'state/providers.dart';
+import 'ui/home/home_screen.dart';
 import 'ui/theme.dart';
-import 'ui/triage_screen.dart';
 
 class TriageApp extends ConsumerStatefulWidget {
   const TriageApp({super.key});
@@ -41,7 +41,7 @@ class _TriageAppState extends ConsumerState<TriageApp> {
       title: 'Triage Intake',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const TriageScreen(),
+      home: const HomeScreen(),
     );
   }
 }

@@ -27,7 +27,9 @@ lib/
     ├── state/
     │   ├── providers.dart     # Riverpod wiring
     │   └── triage_submitter.dart
-    ├── ui/                    # screen, form, widgets — knows nothing about Hive
+    ├── ui/
+    │   ├── home/              # record list, sync status strip, FAB entry point
+    │   └── intake/            # bottom-sheet intake form — knows nothing about Hive
     └── utils/
         └── validators.dart    # pure validation functions
 ```
@@ -131,10 +133,11 @@ local queue without touching the network.
 ## Reproducing the demo
 
 1. Launch the app, turn on Airplane Mode.
-2. Submit a record or three — each saves instantly, the banner shows
-   *"Offline — N record(s) saved, will upload automatically"*, and each row
-   wears a little clock icon.
-3. Turn Airplane Mode off. Within a moment the engine notices, the banner
+2. Tap **New patient** and submit a record or three — each saves instantly,
+   the sheet closes back to the list, the status strip reads *"Offline — N
+   record(s) saved, will upload automatically"*, and each row wears a little
+   clock icon.
+3. Turn Airplane Mode off. Within a moment the engine notices, the strip
    flips to *"Uploading…"*, and the clocks turn into spinners and then green
    ticks. No taps required.
 4. For the failure path: enable chaos mode (bug icon, top right) and submit a

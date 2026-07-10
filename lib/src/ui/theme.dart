@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Hazard colour-coding for priority levels. P1/P2 use deep red/orange so
-/// critical cases are unmissable at a glance; lower priorities cool off
-/// through amber into green.
+/// Hazard colour-coding for priority levels — the one place the design goes
+/// beyond stock Material, because the brief requires critical cases (P1/P2)
+/// to be unmissable.
 const priorityColors = <int, Color>{
   1: Color(0xFFB71C1C), // deep red — absolute critical
   2: Color(0xFFE65100), // deep orange — emergency
@@ -22,24 +22,8 @@ const priorityLabels = <int, String>{
 Color priorityColor(int priority) => priorityColors[priority] ?? Colors.grey;
 String priorityLabel(int priority) => priorityLabels[priority] ?? 'Unknown';
 
-ThemeData buildAppTheme() {
-  final base = ThemeData(
-    useMaterial3: true,
-    colorSchemeSeed: const Color(0xFF00558E),
-    brightness: Brightness.light,
-  );
-  return base.copyWith(
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-      filled: true,
-    ),
-    // Big tap targets: this form is meant to be used with thumbs, gloves and
-    // adrenaline.
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
-        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-      ),
-    ),
-  );
-}
+/// Plain Material 3 with a seeded colour scheme; everything else stays stock.
+ThemeData buildAppTheme() => ThemeData(
+      useMaterial3: true,
+      colorSchemeSeed: const Color(0xFF00558E),
+    );
